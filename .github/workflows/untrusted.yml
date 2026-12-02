@@ -1,0 +1,10 @@
+name: H1 pull request probe
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo H1_UNTRUSTED_PR_PROBE

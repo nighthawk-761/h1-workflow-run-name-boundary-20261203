@@ -1,0 +1,24 @@
+name: H1 workflow-run listener
+on:
+  workflow_run:
+    workflows: [H1 trusted build]
+    types: [completed]
+permissions:
+  contents: write
+jobs:
+  observe:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Log source identity and write only detached synthetic blob
+        env:
+          GH_TOKEN: ${{ github.token }}
+          H1_UPSTREAM_NAME: ${{ github.event.workflow_run.name }}
+          H1_UPSTREAM_ID: ${{ github.event.workflow_run.id }}
+          H1_UPSTREAM_PATH: ${{ github.event.workflow_run.path }}
+          H1_UPSTREAM_EVENT: ${{ github.event.workflow_run.event }}
+          H1_UPSTREAM_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          H1_UPSTREAM_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          printf 'source_name=%s source_id=%s source_path=%s source_event=%s source_repo=%s source_branch=%s\n' "$H1_UPSTREAM_NAME" "$H1_UPSTREAM_ID" "$H1_UPSTREAM_PATH" "$H1_UPSTREAM_EVENT" "$H1_UPSTREAM_REPO" "$H1_UPSTREAM_BRANCH"
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/git/blobs" -f content="H1_SOURCE_ID_${H1_UPSTREAM_ID}" -f encoding=utf-8 --jq '.sha'

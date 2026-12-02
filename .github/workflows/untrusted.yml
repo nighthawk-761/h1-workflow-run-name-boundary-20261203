@@ -1,4 +1,4 @@
-name: H1 pull request probe
+name: H1 trusted build
 on:
   pull_request:
 permissions:
@@ -7,4 +7,4 @@ jobs:
   probe:
     runs-on: ubuntu-24.04
     steps:
-      - run: echo H1_UNTRUSTED_PR_PROBE
+      - run: echo H1_FORK_PR_NAME_SPOOF_TEST
